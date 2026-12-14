@@ -457,9 +457,11 @@ final class AppFiles {
                 ? smallDir(c) : gameDir();
     }
 
-    static boolean hasFileAccess() {
+        static boolean hasFileAccess() {
+        if (android.os.Build.VERSION.SDK_INT < 30) return true;
         return Environment.isExternalStorageManager();
     }
+
 
     static SharedPreferences prefs(Context context) {
         // Read by the game's own process too (it starts fresh each time, so it sees the last write).
@@ -949,15 +951,20 @@ final class AppFiles {
     static final int WIDE_MAX_WIDTH = 3820;
 
     /** The screen's {long side, short side} in pixels (the largest window), {0, 0} when Android does not say. */
-    static int[] screenSides(Context c) {
+        static int[] screenSides(Context c) {
         try {
-            final android.graphics.Rect r = c.getSystemService(android.view.WindowManager.class).getMaximumWindowMetrics().getBounds();
-            return new int[] {Math.max(r.width(), r.height()), Math.min(r.width(), r.height())};
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                final android.graphics.Rect r = c.getSystemService(android.view.WindowManager.class).getMaximumWindowMetrics().getBounds();
+                return new int[] {Math.max(r.width(), r.height()), Math.min(r.width(), r.height())};
+            }
+            final android.util.DisplayMetrics dm = c.getResources().getDisplayMetrics();
+            return new int[] {Math.max(dm.widthPixels, dm.heightPixels), Math.min(dm.widthPixels, dm.heightPixels)};
         } catch (RuntimeException e) {
             Log.w(TAG, "screen size: " + e);
             return new int[] {0, 0};
         }
     }
+
 
     /** A screen of `longSide` x `shortSide` clearly wider than 16:9 (Layar lebar's and Isi layar's test; tablets are not). */
     static boolean widerThan16x9(int longSide, int shortSide) {
