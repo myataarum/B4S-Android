@@ -34,15 +34,16 @@ jobs:
 
       - name: Build FEXCore (API 29)
         run: |
+          export PATH="$ANDROID_HOME/cmake/3.22.1/bin:$PATH"
           export ANDROID_NDK="$ANDROID_HOME/ndk/28.2.13676358"
           export NDK="$ANDROID_NDK"
-          export CMAKE_CXX_SCAN_FOR_MODULES=OFF
           sed -i 's/android-30/android-29/g' tools/fex/build_fexcore.sh || true
           chmod +x tools/fex/build_fexcore.sh
           ./tools/fex/build_fexcore.sh
 
       - name: Build Native Libraries (API 29 / Android 10)
         run: |
+          export PATH="$ANDROID_HOME/cmake/3.22.1/bin:$PATH"
           NDK_PATH="$ANDROID_HOME/ndk/28.2.13676358"
           cmake -S runtime -B build/app-android -G Ninja \
             -DCMAKE_TOOLCHAIN_FILE="$NDK_PATH/build/cmake/android.toolchain.cmake" \
@@ -51,7 +52,6 @@ jobs:
             -DANDROID_STL=c++_static \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
-            -DCMAKE_CXX_SCAN_FOR_MODULES=OFF \
             -DB4S_APP=ON \
             -DPCPORT_REPO="$(pwd)/third_party/ext/Basara-4-Sumeragi-Native-PC" \
             -DSDL3_INCLUDE="$(pwd)/third_party/ext/SDL/include" \
