@@ -18,10 +18,11 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK & NDK 28
-        uses: android-actions/setup-android@v3
       - name: Install NDK & CMake
-        run: sdkmanager "ndk;28.2.13676358" "cmake;3.22.1"
+        run: |
+          SDKMGR="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMGR" --licenses > /dev/null || true
+          "$SDKMGR" "ndk;28.2.13676358" "cmake;3.22.1"
 
       - name: Fetch external dependencies & librecomp.so
         env:
@@ -78,3 +79,4 @@ jobs:
         with:
           name: B4S-Lite-Android10
           path: app/build/outputs/apk/lite/release/*.apk
+          
