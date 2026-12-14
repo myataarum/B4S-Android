@@ -816,7 +816,14 @@ public final class LauncherActivity extends Activity {
     }
 
     /** The system's "all files access" page for this app (the access sheet, the first-run flow's Izin file). */
-    void grantFileAccess() {
+        void grantFileAccess() {
+        if (android.os.Build.VERSION.SDK_INT < 30) {
+            requestPermissions(new String[] {
+                android.Manifest.permission.READ_EXTERNAL_STORAGE,
+                android.Manifest.permission.WRITE_EXTERNAL_STORAGE
+            }, 100);
+            return;
+        }
         waitingAccess = true;
         try {
             startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + getPackageName())));
@@ -824,6 +831,8 @@ public final class LauncherActivity extends Activity {
             startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
         }
     }
+
+
 
     /**
      * B4S, 2026-12-10 (dev14; docs/research/launcher-ux-2026-12-10.md §3, owner's decision 5): "Periksa isi file .pkg", the
