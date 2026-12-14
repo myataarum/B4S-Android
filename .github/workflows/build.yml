@@ -44,8 +44,14 @@ jobs:
 
       - name: Build Native Libraries (API 29 / Android 10)
         run: |
+                - name: Build Native Libraries (API 29 / Android 10)
+        run: |
           cat << 'EOF' > /tmp/android10_compat.h
           #pragma once
+          #ifndef _GNU_SOURCE
+          #define _GNU_SOURCE
+          #endif
+          #include <sched.h>
           #include <sys/syscall.h>
           #include <unistd.h>
           #ifndef MFD_CLOEXEC
