@@ -70,6 +70,8 @@ jobs:
             -DANDROID_STL=c++_static \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+            -DCMAKE_C_FLAGS="-D_GNU_SOURCE -include /tmp/android10_compat.h" \
+            -DCMAKE_CXX_FLAGS="-D_GNU_SOURCE -include /tmp/android10_compat.h" \
             -DCMAKE_C_FLAGS="-include /tmp/android10_compat.h" \
             -DCMAKE_CXX_FLAGS="-include /tmp/android10_compat.h" \
             -DB4S_APP=ON \
