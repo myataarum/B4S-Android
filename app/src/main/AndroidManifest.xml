@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://android.com">
 
-    <!-- The renderer needs Vulkan 1.3 (on an Adreno 6xx/7xx through the bundled Turnip). Only app stores
-         filter on this. -->
     <uses-feature android:name="android.hardware.vulkan.level" android:version="0" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.gamepad" android:required="false" />
@@ -10,34 +8,27 @@
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
 
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- The game (~30 GB) is read in place from /sdcard/B4S, so the app needs "All files access". -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
-    <!-- The PC runtime's NetCtl/NP HLE opens sockets (the game itself stays offline). -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- B4S, 2026-12-08: GameSessionService: the game's process stays a foreground-service one while the game is in the
-         background, so Android does not end it for memory when the player opens another app. Its "Game berjalan"
-         notification needs POST_NOTIFICATIONS on Android 13+ (asked once before the first Main; without it the service
-         still runs, the notification is just not shown). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- B4S, 2026-12-08 (Updater): Cek Update hands a release's APK to the system installer (PackageInstaller); Android
-         asks the player once to allow installs from this app. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
-    <!-- B4S, 2026-12-10 (agent I18N): B4SApp sets the launcher's language (Lang) at each process's start. -->
     <application
         android:name=".B4SApp"
         android:allowBackup="false"
         android:appCategory="game"
         android:isGame="true"
         android:hardwareAccelerated="true"
+        android:requestLegacyExternalStorage="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/AppTheme">
 
-        <!-- simpleperf from adb shell can profile the release build. -->
         <profileable android:shell="true" />
 
         <meta-data
@@ -55,22 +46,16 @@
             </intent-filter>
         </activity>
 
-        <!-- B4S, 2026-12-08 (Updater): what the system did with a committed update (its confirmation, a failure). -->
         <receiver
             android:name=".UpdateReceiver"
             android:exported="false" />
 
-        <!-- "Share log": a copy of game.log for the share sheet (LogProvider), read with a one-off grant; per app id (B4S Lite). -->
         <provider
             android:name=".LogProvider"
             android:authorities="${applicationId}.logs"
             android:exported="false"
             android:grantUriPermissions="true" />
 
-        <!-- The game runs in its own process: the native runtime starts once per process (the guest
-             address window, FEX, the renderer), so leaving the game ends that process and the next
-             start is fresh. B4S, 2026-12-02 (0.1.2): it takes every configuration change itself
-             (density, colorMode, ... too): Android recreating it would end the game (SDL's quit). -->
         <activity
             android:name=".GameActivity"
             android:exported="false"
@@ -82,8 +67,6 @@
             android:theme="@style/GameTheme"
             android:configChanges="layoutDirection|locale|fontScale|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation|density|colorMode|touchscreen|mcc|mnc|fontWeightAdjustment|grammaticalGender" />
 
-        <!-- B4S, 2026-12-08: in the game's process, for as long as the game runs (GameActivity starts and stops it; as the
-             sibling port's). It touches nothing native. -->
         <service
             android:name=".GameSessionService"
             android:exported="false"
@@ -94,9 +77,6 @@
                 android:value="Keeps a paused game session in memory while the player briefly uses another app" />
         </service>
 
-        <!-- B4S, 2026-12-07: "Edit layout tombol" (Pengaturan › Kontrol): the on-screen controls in edit mode, landscape
-             and full screen as the game, taking the same configuration changes itself. In the launcher's process: it
-             writes the preference the game's process reads when it starts. -->
         <activity
             android:name=".LayoutEditorActivity"
             android:exported="false"
