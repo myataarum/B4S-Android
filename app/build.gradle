@@ -28,8 +28,8 @@ android {
     defaultConfig {
         applicationId 'io.github.dezer04.b4s'
         // libmain.so is built against API 30 (memfd_create for guest memory, MAP_FIXED_NOREPLACE).
-        minSdk 30
-        targetSdk 34
+        minSdk 29
+        targetSdk 29
         // -Pb4sVersionCode / -Pb4sVersionName (tools/app/build_apk.ps1 -Code / -Version).
         versionCode((project.findProperty('b4sVersionCode') ?: '1') as int)
         versionName(project.findProperty('b4sVersionName') ?: '0.1.0')
