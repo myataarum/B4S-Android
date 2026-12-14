@@ -42,7 +42,7 @@ jobs:
           chmod +x tools/fex/build_fexcore.sh
           ./tools/fex/build_fexcore.sh
 
-            - name: Build Native Libraries (API 29 / Android 10)
+      - name: Build Native Libraries (API 29 / Android 10)
         run: |
           cat << 'EOF' > /tmp/android10_compat.h
           #pragma once
@@ -78,7 +78,6 @@ jobs:
             -DSDL3_SOURCE="$(pwd)/third_party/ext/SDL" \
             -DADRENOTOOLS_SOURCE="$(pwd)/third_party/ext/libadrenotools"
           cmake --build build/app-android --target b4s_main main_hook file_redirect_hook gsl_alloc_hook hook_impl --parallel 4
-
 
       - name: Stage Native Libraries & Turnip Driver
         run: |
