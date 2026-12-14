@@ -24,9 +24,20 @@ jobs:
         run: sdkmanager "ndk;28.2.13676358" "cmake;3.22.1"
 
       - name: Fetch external dependencies & librecomp.so
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           chmod +x tools/deps/fetch_deps.sh
-          ./tools/deps/fetch_deps.sh all
+          ./tools/deps/fetch_deps.sh fex deps ext driver deflate
+          ./tools/deps/fetch_deps.sh recomp || echo "recomp skipped, fallback to FEX"
+
+      - name: Build FEXCore (API 29)
+        run: |
+          export ANDROID_NDK="$ANDROID_HOME/ndk/28.2.13676358"
+          export NDK="$ANDROID_NDK"
+          sed -i 's/android-30/android-29/g' tools/fex/build_fexcore.sh || true
+          chmod +x tools/fex/build_fexcore.sh
+          ./tools/fex/build_fexcore.sh
 
       - name: Build Native Libraries (API 29 / Android 10)
         run: |
