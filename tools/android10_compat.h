@@ -19,6 +19,7 @@
 
 #if defined(__ANDROID__) && __ANDROID_API__ < 30
 
+/* ---- cpu_set_t (Bionic API 29 gak punya) ---- */
 #ifndef CPU_SETSIZE
 #define CPU_SETSIZE 1024
 #endif
@@ -42,27 +43,33 @@ typedef struct {
     ((c)%(8*sizeof(unsigned long)))) & 1UL)
 #endif
 
-static inline int sched_setaffinity(pid_t pid, size_t sz, const cpu_set_t *m) {
+/* ---- syscall wrappers dengan nama BEDA (hindari bentrok dengan deklarasi Bionic) ---- */
+static inline int b4s_sched_setaffinity(pid_t pid, size_t sz, const cpu_set_t *m) {
     return (int)syscall(__NR_sched_setaffinity, pid, sz, m);
 }
-static inline int sched_getaffinity(pid_t pid, size_t sz, cpu_set_t *m) {
+static inline int b4s_sched_getaffinity(pid_t pid, size_t sz, cpu_set_t *m) {
     return (int)syscall(__NR_sched_getaffinity, pid, sz, m);
 }
-static inline int sched_getcpu(void) {
+static inline int b4s_sched_getcpu(void) {
     return (int)syscall(__NR_getcpu, NULL, NULL, NULL);
 }
-
-static inline ssize_t process_vm_readv(pid_t pid,
-                                       const struct iovec *local, unsigned long liovcnt,
-                                       const struct iovec *remote, unsigned long riovcnt,
-                                       unsigned long flags) {
+static inline ssize_t b4s_process_vm_readv(pid_t pid,
+                                           const struct iovec *local, unsigned long liovcnt,
+                                           const struct iovec *remote, unsigned long riovcnt,
+                                           unsigned long flags) {
     return (ssize_t)syscall(__NR_process_vm_readv, pid, local, liovcnt,
                             remote, riovcnt, flags);
 }
-
 static inline int b4s_memfd_create(const char *name, unsigned int flags) {
     return (int)syscall(__NR_memfd_create, name, flags);
 }
+
+/* Alias nama asli -> wrapper (dipakai di call site) */
+#define sched_setaffinity   b4s_sched_setaffinity
+#define sched_getaffinity   b4s_sched_getaffinity
+#define sched_getcpu        b4s_sched_getcpu
+#define process_vm_readv    b4s_process_vm_readv
+#define memfd_create        b4s_memfd_create
 
 #else
 
