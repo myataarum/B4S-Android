@@ -13,9 +13,12 @@ import io.github.dezer04.b4s.art.ArtStore;
  * the extraction stops and the decoded pictures are let go (ArtExtractor, ArtStore).
  */
 public final class B4SApp extends Application {
+    static B4SApp self;
+
     @Override
     public void onCreate() {
         super.onCreate();
+        self = this;
         Lang.init(this, Lang.mainProcess(this));
         ArtExtractor.install(GameArt.GAME);
     }

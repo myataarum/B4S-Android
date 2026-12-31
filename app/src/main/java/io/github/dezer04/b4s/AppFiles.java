@@ -458,7 +458,10 @@ final class AppFiles {
     }
 
         static boolean hasFileAccess() {
-        if (android.os.Build.VERSION.SDK_INT < 30) return true;
+        if (android.os.Build.VERSION.SDK_INT < 30) {
+            return B4SApp.self.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        }
         return Environment.isExternalStorageManager();
     }
 
