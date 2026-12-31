@@ -93,7 +93,12 @@ jobs:
 
       - name: Lint NewApi (cek panggilan di atas API 29)
         continue-on-error: true
-        run: cd app && gradle lintLiteDebug
+        run: |
+          cd app
+          gradle lintLiteDebug || true
+          R=$(find .. -name 'lint-results-liteDebug.txt' | head -n 1)
+          test -n "$R"
+          grep -A3 '\[NewApi\]' "$R" || echo "Tidak ada NewApi"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
