@@ -18,6 +18,11 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.1.0'
+
       - name: Install NDK & CMake 3.22
         run: |
           SDKMGR="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -78,6 +83,10 @@ jobs:
         run: |
           cd app
           gradle assembleLiteRelease -Pb4sVersionCode=1 -Pb4sVersionName=1.2.0-a10
+
+      - name: Lint NewApi (cek panggilan di atas API 29)
+        continue-on-error: true
+        run: cd app && gradle lintLiteDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
