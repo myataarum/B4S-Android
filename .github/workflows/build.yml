@@ -37,7 +37,11 @@ jobs:
         run: |
           chmod +x tools/deps/fetch_deps.sh
           ./tools/deps/fetch_deps.sh fex deps ext driver deflate
-          ./tools/deps/fetch_deps.sh recomp || echo "recomp skipped, fallback to FEX"
+          # librecomp.so diambil dari APK resmi 1.2.0 (release recomp-all6c sudah 404)
+          curl -fL --retry 3 -o /tmp/resmi.apk https://github.com/PotatoRecomp/B4S-Android/releases/download/v1.2.0/b4slite-1.2.0-android-arm64.apk
+          mkdir -p build/librecomp
+          unzip -p /tmp/resmi.apk lib/arm64-v8a/librecomp.so > build/librecomp/librecomp.so
+          test "$(stat -c %s build/librecomp/librecomp.so)" -gt 100000000
 
       - name: Build FEXCore (API 29)
         run: |
