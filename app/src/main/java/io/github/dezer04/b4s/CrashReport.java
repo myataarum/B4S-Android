@@ -108,6 +108,7 @@ final class CrashReport {
 
     /** The run's end when it was abnormal or the GPU stalled, and not shown yet; else null. */
     static Report checkLastGameExit(Context c) {
+        if (android.os.Build.VERSION.SDK_INT < 30) return null; // ApplicationExitInfo: Android 11
         try {
             final ActivityManager am = c.getSystemService(ActivityManager.class);
             if (am == null) return null;

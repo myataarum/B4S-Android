@@ -617,7 +617,7 @@ public final class GameActivity extends SDLActivity implements TouchControlsView
      * B4S_PAD_UNBUFFERED=0: batched as before.
      */
     private void padUnbufferedStart() {
-        padUnbuffered = !"0".equals(AppFiles.readEnvFile().get("B4S_PAD_UNBUFFERED"));
+        padUnbuffered = android.os.Build.VERSION.SDK_INT >= 30 && !"0".equals(AppFiles.readEnvFile().get("B4S_PAD_UNBUFFERED"));
         org.libsdl.app.SDLSurface.b4sLog("gamepad moves: " + (padUnbuffered
                 ? "unbuffered (each stick, trigger and hat move at once; env.txt B4S_PAD_UNBUFFERED=0: batched)"
                 : "batched to the display frame (B4S_PAD_UNBUFFERED=0)"));

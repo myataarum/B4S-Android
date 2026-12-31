@@ -528,6 +528,11 @@ public final class LauncherActivity extends Activity {
         // B4S, 2026-12-10 (dev14, direction B): portrait has the tab bar at the bottom, full width, and the pages centre
         // their own columns; landscape has the rail at the left edge and a margin at the right.
         root.setOnApplyWindowInsetsListener((v, insets) -> {
+            if (android.os.Build.VERSION.SDK_INT < 30) {
+                v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
+                        insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+                return insets;
+            }
             final android.graphics.Insets bars = insets.getInsets(android.view.WindowInsets.Type.systemBars()
                     | android.view.WindowInsets.Type.displayCutout());
             if (landscapeLayout && wizard == null) v.setPadding(bars.left, bars.top + dp(8), bars.right + dp(16), bars.bottom + dp(8));
