@@ -431,7 +431,7 @@ public final class GameActivity extends SDLActivity implements TouchControlsView
     /** The display offers a refresh rate that `fps` divides evenly (within 0.5 Hz). */
     private boolean displayDivisibleBy(int fps) {
         try {
-            for (android.view.Display.Mode m : getDisplay().getSupportedModes()) {
+            for (android.view.Display.Mode m : getWindowManager().getDefaultDisplay().getSupportedModes()) {
                 final float hz = m.getRefreshRate();
                 final float n = Math.round(hz / fps);
                 if (n >= 1 && Math.abs(hz - n * fps) < 0.5f) return true;

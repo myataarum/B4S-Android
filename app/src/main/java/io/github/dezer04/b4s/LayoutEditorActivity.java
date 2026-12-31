@@ -56,7 +56,7 @@ public final class LayoutEditorActivity extends Activity implements TouchControl
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setDecorFitsSystemWindows(false); // the whole screen, as the game's controls get it
+        if (android.os.Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false); // the whole screen, as the game's controls get it
         // B4S, 2026-12-08: the preferences as the game's process may have written them (the in-game menu's Kontrol).
         AppFiles.freshPrefs(this);
         // Android recreating the editor (the system reclaimed it) keeps the unsaved layout.
@@ -326,6 +326,10 @@ public final class LayoutEditorActivity extends Activity implements TouchControl
 
     /** The status and navigation bars hidden, as in the game (GameActivity.hideSystemBars); a swipe shows them a moment. */
     private void hideSystemBars() {
+        if (android.os.Build.VERSION.SDK_INT < 30) {
+            getWindow().getDecorView().setSystemUiVisibility(0x1706); // immersive sticky
+            return;
+        }
         final WindowInsetsController c = getWindow().getInsetsController();
         if (c == null) return;
         c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);

@@ -481,6 +481,10 @@ final class Ui {
     /** B4S, 2026-12-07: a window over the game (the in-game menu, its sheets) without the status and navigation bars. */
     static void hideBars(android.view.Window w) {
         if (w == null) return;
+        if (android.os.Build.VERSION.SDK_INT < 30) {
+            w.getDecorView().setSystemUiVisibility(0x1706); // immersive sticky
+            return;
+        }
         w.setDecorFitsSystemWindows(false);
         final android.view.WindowInsetsController controller = w.getInsetsController();
         if (controller == null) return;
