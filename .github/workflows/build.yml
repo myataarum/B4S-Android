@@ -1,4 +1,4 @@
-name: Build B4S Lite Android 10
+name: Build B4S Lite Android 10 ARMv8.0
 
 on:
   workflow_dispatch:
@@ -38,7 +38,7 @@ jobs:
           chmod +x tools/deps/fetch_deps.sh
           ./tools/deps/fetch_deps.sh fex deps ext driver deflate
           # librecomp.so diambil dari APK resmi 1.2.0 (release recomp-all6c sudah 404)
-          curl -fL --retry 3 -o /tmp/resmi.apk https://github.com/PotatoRecomp/B4S-Android/releases/download/v1.2.0/b4slite-1.2.0-android-arm64.apk
+          curl -fL --retry 3 -o /tmp/resmi.apk https://github.com/PotatoRecomp/B4S-Android/releases/download/v1.2.0/b4slite-1.2.0-android-armv8.0.apk
           mkdir -p build/librecomp
           unzip -p /tmp/resmi.apk lib/arm64-v8a/librecomp.so > build/librecomp/librecomp.so
           test "$(stat -c %s build/librecomp/librecomp.so)" -gt 100000000
@@ -47,7 +47,8 @@ jobs:
         run: |
           export ANDROID_NDK="$ANDROID_HOME/ndk/28.2.13676358"
           export NDK="$ANDROID_NDK"
-          sed -i 's/android-30/android-29/g' tools/fex/build_fexcore.sh || true
+          sed -i 's/android-30/android-29/g; s/TUNE_ARCH=armv8.2-a/TUNE_ARCH=generic/' tools/fex/build_fexcore.sh
+          grep -q 'TUNE_ARCH=generic' tools/fex/build_fexcore.sh
           chmod +x tools/fex/build_fexcore.sh
           ./tools/fex/build_fexcore.sh
 
@@ -65,6 +66,7 @@ jobs:
             -DCMAKE_C_FLAGS="-D_GNU_SOURCE -include /tmp/android10_compat.h" \
             -DCMAKE_CXX_FLAGS="-D_GNU_SOURCE -include /tmp/android10_compat.h" \
             -DB4S_APP=ON \
+            -DB4S_ARMV80=ON \
             -DPCPORT_REPO="$(pwd)/third_party/ext/Basara-4-Sumeragi-Native-PC" \
             -DSDL3_INCLUDE="$(pwd)/third_party/ext/SDL/include" \
             -DSDL3_SOURCE="$(pwd)/third_party/ext/SDL" \
@@ -74,19 +76,20 @@ jobs:
       - name: Stage Native Libraries & Turnip Driver
         run: |
           STRIP="$ANDROID_HOME/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip"
-          mkdir -p build/app-native/jniLibs/arm64-v8a build/app-native/assets/gpu_driver
-          "$STRIP" --strip-unneeded -o build/app-native/jniLibs/arm64-v8a/libmain.so build/app-android/libmain.so
+          mkdir -p build/app-native-armv80/jniLibs/arm64-v8a build/app-native/assets/gpu_driver
+          unzip -p /tmp/resmi.apk lib/arm64-v8a/libvulkan_freedreno_a6xx.so > build/app-native-armv80/jniLibs/arm64-v8a/libvulkan_freedreno_a6xx.so
+          "$STRIP" --strip-unneeded -o build/app-native-armv80/jniLibs/arm64-v8a/libmain.so build/app-android/libmain.so
           for h in libhook_impl.so libmain_hook.so libfile_redirect_hook.so libgsl_alloc_hook.so; do
             SRC=$(find build/app-android/adrenotools -name "$h" | head -n 1)
-            "$STRIP" --strip-unneeded -o "build/app-native/jniLibs/arm64-v8a/$h" "$SRC"
+            "$STRIP" --strip-unneeded -o "build/app-native-armv80/jniLibs/arm64-v8a/$h" "$SRC"
           done
-          [ -f build/librecomp/librecomp.so ] && cp build/librecomp/librecomp.so build/app-native/jniLibs/arm64-v8a/
+          [ -f build/librecomp/librecomp.so ] && cp build/librecomp/librecomp.so build/app-native-armv80/jniLibs/arm64-v8a/
           [ -f third_party/drivers/vauzi-710-v4.6/libvulkan_freedreno.so ] && cp third_party/drivers/vauzi-710-v4.6/libvulkan_freedreno.so build/app-native/assets/gpu_driver/
 
       - name: Build B4S Lite Release APK
         run: |
           cd app
-          gradle assembleLiteRelease -Pb4sVersionCode=1 -Pb4sVersionName=1.2.0-a10
+          gradle assembleLiteRelease -Pb4sCpu=armv8.0 -Pb4sVersionCode=1 -Pb4sVersionName=1.2.0-a10
 
       - name: Lint NewApi (cek panggilan di atas API 29)
         continue-on-error: true
@@ -95,6 +98,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: B4S-Lite-Android10
+          name: B4S-Lite-Android10-armv8.0
           path: app/build/outputs/apk/lite/release/*.apk
           
